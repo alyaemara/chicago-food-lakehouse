@@ -1,0 +1,48 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+17:54:28.527 [Thread-6] WARN  org.apache.spark.sql.catalyst.util.SparkStringUtils - Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[v0 CREATE] rows: 15016
+
+[constraints] defined on the table:
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------+
+|key                               |value                                                                                                                        |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------+
+|delta.constraints.valid_results   |results IN ( 'Pass' , 'Fail' , 'Pass w/ Conditions' , 'Out of Business' , 'No Entry' , 'Not Ready' , 'Business Not Located' )|
+|delta.constraints.valid_risk_level|risk_level BETWEEN 1 AND 3                                                                                                   |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------+
+
+[constraint] invalid row rejected -> [DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint valid_results (results IN ('Pass', 'Fail', 'Pass w/ Conditions', 'Out of Business', 'No Entry', 'Not Ready', 'Business Not Located')) violated by row with values: - results : Unknown at org.apache.spark.sql.delta.schema.DeltaInvariantViolatio
+[constraint] rows after rejected write: 15016 (unchanged)
+
+[v3 APPEND] rows: 15182
+[v4] columns before: 22
+[v4 SCHEMA EVOLUTION] columns after: 23, rows: 15230
++------------------------+-----+
+|inspection_month_is_null|count|
++------------------------+-----+
+|                    true|15182|
+|                   false|   48|
++------------------------+-----+
+
+[v5] MERGE source rows: 154
+[v5 MERGE] rows: 15336, distinct inspection_id: 15336
+
+[time travel] row count at each version:
+  version 0: 15016 rows, 22 columns
+  version 3: 15182 rows, 22 columns
+  version 4: 15230 rows, 23 columns
+  version 5: 15336 rows, 23 columns
+  'inspection_month' in version 3 schema: False
+  'inspection_month' in version 5 schema: True
+
+[history]
++-------+--------------+----------------+------------+--------------+-------------+
+|version|operation     |constraint      |rows_written|merge_inserted|merge_updated|
++-------+--------------+----------------+------------+--------------+-------------+
+|0      |WRITE         |                |15016       |NULL          |NULL         |
+|1      |ADD CONSTRAINT|valid_results   |NULL        |NULL          |NULL         |
+|2      |ADD CONSTRAINT|valid_risk_level|NULL        |NULL          |NULL         |
+|3      |WRITE         |                |166         |NULL          |NULL         |
+|4      |WRITE         |                |48          |NULL          |NULL         |
+|5      |MERGE         |                |154         |106           |48           |
++-------+--------------+----------------+------------+--------------+-------------+
+
