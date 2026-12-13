@@ -1,0 +1,43 @@
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [results#59, inspection_year#63]
+Batched: true
+Location: PreparedDeltaFileIndex [hdfs://namenode:9000/food/delta/silver_inspections]
+PartitionFilters: [isnotnull(inspection_year#63), (inspection_year#63 = 2024)]
+ReadSchema: struct<results:string>
+
+(2) Project
+Output [1]: [results#59]
+Input [2]: [results#59, inspection_year#63]
+
+(3) HashAggregate
+Input [1]: [results#59]
+Keys [1]: [results#59]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#2669L]
+Results [2]: [results#59, count#2670L]
+
+(4) Exchange
+Input [2]: [results#59, count#2670L]
+Arguments: hashpartitioning(results#59, 8), ENSURE_REQUIREMENTS, [plan_id=1012]
+
+(5) HashAggregate
+Input [2]: [results#59, count#2670L]
+Keys [1]: [results#59]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#2557L]
+Results [2]: [results#59, count(1)#2557L AS count#2558L]
+
+(6) AdaptiveSparkPlan
+Output [2]: [results#59, count#2558L]
+Arguments: isFinalPlan=false
+
+

@@ -1,0 +1,77 @@
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- HashAggregate (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- InMemoryTableScan (1)
+               +- InMemoryRelation (2)
+                     +- * Project (8)
+                        +- * Generate (7)
+                           +- * Project (6)
+                              +- * Filter (5)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [1]: [violation_number#2988]
+Arguments: [violation_number#2988]
+
+(2) InMemoryRelation
+Arguments: [inspection_id#48, facility_type#52, results#59, violation_number#2988, comment_len#2994], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@55c319b9,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [inspection_id#48, facility_type#52, results#59, cast(regexp_extract(v#2983, ^\s*(\d+)\., 1) as int) AS violation_number#2988, length(regexp_extract(v#2983, - Comments:\s*(.*)$, 1)) AS comment_len#2994]
++- *(1) Generate explode(split(violations#60, \s+\|\s+, -1)), [inspection_id#48, facility_type#52, results#59], false, [v#2983]
+   +- *(1) Project [inspection_id#48, facility_type#52, results#59, violations#60]
+      +- *(1) Filter (isnotnull(inspection_date#57) AND (inspection_date#57 >= 2018-07-01))
+         +- *(1) ColumnarToRow
+            +- FileScan parquet [inspection_id#48,facility_type#52,inspection_date#57,results#59,violations#60,inspection_year#63] Batched: true, DataFilters: [isnotnull(inspection_date#57), (inspection_date#57 >= 2018-07-01)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[hdfs://namenode:9000/food/delta/silver_inspections], PartitionFilters: [], PushedFilters: [IsNotNull(inspection_date), GreaterThanOrEqual(inspection_date,2018-07-01)], ReadSchema: struct<inspection_id:int,facility_type:string,inspection_date:date,results:string,violations:string>
+,None)
+
+(3) Scan parquet 
+Output [6]: [inspection_id#48, facility_type#52, inspection_date#57, results#59, violations#60, inspection_year#63]
+Batched: true
+Location: PreparedDeltaFileIndex [hdfs://namenode:9000/food/delta/silver_inspections]
+PushedFilters: [IsNotNull(inspection_date), GreaterThanOrEqual(inspection_date,2018-07-01)]
+ReadSchema: struct<inspection_id:int,facility_type:string,inspection_date:date,results:string,violations:string>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [6]: [inspection_id#48, facility_type#52, inspection_date#57, results#59, violations#60, inspection_year#63]
+
+(5) Filter [codegen id : 1]
+Input [6]: [inspection_id#48, facility_type#52, inspection_date#57, results#59, violations#60, inspection_year#63]
+Condition : (isnotnull(inspection_date#57) AND (inspection_date#57 >= 2018-07-01))
+
+(6) Project [codegen id : 1]
+Output [4]: [inspection_id#48, facility_type#52, results#59, violations#60]
+Input [6]: [inspection_id#48, facility_type#52, inspection_date#57, results#59, violations#60, inspection_year#63]
+
+(7) Generate [codegen id : 1]
+Input [4]: [inspection_id#48, facility_type#52, results#59, violations#60]
+Arguments: explode(split(violations#60, \s+\|\s+, -1)), [inspection_id#48, facility_type#52, results#59], false, [v#2983]
+
+(8) Project [codegen id : 1]
+Output [5]: [inspection_id#48, facility_type#52, results#59, cast(regexp_extract(v#2983, ^\s*(\d+)\., 1) as int) AS violation_number#2988, length(regexp_extract(v#2983, - Comments:\s*(.*)$, 1)) AS comment_len#2994]
+Input [4]: [inspection_id#48, facility_type#52, results#59, v#2983]
+
+(9) HashAggregate
+Input [1]: [violation_number#2988]
+Keys [1]: [violation_number#2988]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#5837L]
+Results [2]: [violation_number#2988, count#5838L]
+
+(10) Exchange
+Input [2]: [violation_number#2988, count#5838L]
+Arguments: hashpartitioning(violation_number#2988, 8), ENSURE_REQUIREMENTS, [plan_id=2883]
+
+(11) HashAggregate
+Input [2]: [violation_number#2988, count#5838L]
+Keys [1]: [violation_number#2988]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#5758L]
+Results [2]: [violation_number#2988, count(1)#5758L AS count#5759L]
+
+(12) AdaptiveSparkPlan
+Output [2]: [violation_number#2988, count#5759L]
+Arguments: isFinalPlan=false
+
+

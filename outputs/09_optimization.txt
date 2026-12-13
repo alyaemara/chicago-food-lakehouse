@@ -1,0 +1,38 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+=== Optimization 1: partition pruning ===
+18:30:33.393 [Thread-6] WARN  org.apache.spark.sql.catalyst.util.SparkStringUtils - Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+  unpartitioned: 3.08 s | partitioned by year: 1.46 s
+  plan [opt1_before_unpartitioned]  (full plan: outputs/plans/opt1_before_unpartitioned.txt)
+      (1) Scan parquet
+  plan [opt1_after_partition_pruning]  (full plan: outputs/plans/opt1_after_partition_pruning.txt)
+      (1) Scan parquet
+      PartitionFilters: [isnotnull(inspection_year#63), (inspection_year#63 = 2024)]
+
+=== Optimization 2: caching an expensive, reused DataFrame ===
+  plan [opt2_before_no_cache]  (full plan: outputs/plans/opt2_before_no_cache.txt)
+      (1) Scan parquet
+  rows reused: 510417 | cache fill (first action): 11.51 s
+  3-query workload without cache: 16.82 s | with cache: 1.05 s
+  plan [opt2_after_cache]  (full plan: outputs/plans/opt2_after_cache.txt)
+      (1) InMemoryTableScan
+      (2) InMemoryRelation
+      (3) Scan parquet
+
+=== Optimization 3: broadcast join ===
+  large side rows: 510417 | small side rows: 64
+  sort-merge join: 13.58 s | broadcast join: 7.36 s  (median, alternating runs)
+  shuffle written per run: sort-merge 42.05 MB | broadcast 0.01 MB
+  plan [opt3_before_sortmergejoin]  (full plan: outputs/plans/opt3_before_sortmergejoin.txt)
+      (1) Scan parquet
+      (6) Scan parquet
+      (11) SortMergeJoin
+  plan [opt3_after_broadcast]  (full plan: outputs/plans/opt3_after_broadcast.txt)
+      (1) Scan parquet
+      (4) Scan parquet
+      (7) BroadcastExchange
+      (8) BroadcastHashJoin
+
+=== Summary (median of 3 runs after warm-up) ===
+  partition pruning  before   3.08 s | after   1.46 s | speed-up  2.1x
+  caching            before  16.82 s | after   1.05 s | speed-up 16.0x
+  broadcast join     before  13.58 s | after   7.36 s | speed-up  1.8x

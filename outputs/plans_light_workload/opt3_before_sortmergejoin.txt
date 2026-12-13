@@ -1,0 +1,98 @@
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- HashAggregate (15)
+   +- Exchange (14)
+      +- HashAggregate (13)
+         +- Project (12)
+            +- SortMergeJoin Inner (11)
+               :- Sort (5)
+               :  +- Exchange (4)
+               :     +- Project (3)
+               :        +- Filter (2)
+               :           +- Scan parquet  (1)
+               +- Sort (10)
+                  +- Exchange (9)
+                     +- Project (8)
+                        +- Filter (7)
+                           +- Scan parquet  (6)
+
+
+(1) Scan parquet 
+Output [3]: [inspection_date#123, violation_number#129, inspection_year#124]
+Batched: true
+Location: PreparedDeltaFileIndex [hdfs://namenode:9000/food/delta/silver_violations]
+PushedFilters: [IsNotNull(inspection_date), GreaterThanOrEqual(inspection_date,2018-07-01), IsNotNull(violation_number)]
+ReadSchema: struct<inspection_date:date,violation_number:int>
+
+(2) Filter
+Input [3]: [inspection_date#123, violation_number#129, inspection_year#124]
+Condition : ((isnotnull(inspection_date#123) AND (inspection_date#123 >= 2018-07-01)) AND isnotnull(violation_number#129))
+
+(3) Project
+Output [1]: [violation_number#129]
+Input [3]: [inspection_date#123, violation_number#129, inspection_year#124]
+
+(4) Exchange
+Input [1]: [violation_number#129]
+Arguments: hashpartitioning(violation_number#129, 8), ENSURE_REQUIREMENTS, [plan_id=4501]
+
+(5) Sort
+Input [1]: [violation_number#129]
+Arguments: [violation_number#129 ASC NULLS FIRST], false, 0
+
+(6) Scan parquet 
+Output [2]: [violation_number#10608, violation_desc#10609]
+Batched: true
+Location: PreparedDeltaFileIndex [hdfs://namenode:9000/food/delta/gold/gold_top_violations]
+PushedFilters: [IsNotNull(violation_number)]
+ReadSchema: struct<violation_number:int,violation_desc:string>
+
+(7) Filter
+Input [2]: [violation_number#10608, violation_desc#10609]
+Condition : isnotnull(violation_number#10608)
+
+(8) Project
+Output [2]: [violation_number#10608, violation_desc#10609 AS code_desc#10616]
+Input [2]: [violation_number#10608, violation_desc#10609]
+
+(9) Exchange
+Input [2]: [violation_number#10608, code_desc#10616]
+Arguments: hashpartitioning(violation_number#10608, 8), ENSURE_REQUIREMENTS, [plan_id=4502]
+
+(10) Sort
+Input [2]: [violation_number#10608, code_desc#10616]
+Arguments: [violation_number#10608 ASC NULLS FIRST], false, 0
+
+(11) SortMergeJoin
+Left keys [1]: [violation_number#129]
+Right keys [1]: [violation_number#10608]
+Join type: Inner
+Join condition: None
+
+(12) Project
+Output [1]: [code_desc#10616]
+Input [3]: [violation_number#129, violation_number#10608, code_desc#10616]
+
+(13) HashAggregate
+Input [1]: [code_desc#10616]
+Keys [1]: [code_desc#10616]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#12959L]
+Results [2]: [code_desc#10616, count#12960L]
+
+(14) Exchange
+Input [2]: [code_desc#10616, count#12960L]
+Arguments: hashpartitioning(code_desc#10616, 8), ENSURE_REQUIREMENTS, [plan_id=4509]
+
+(15) HashAggregate
+Input [2]: [code_desc#10616, count#12960L]
+Keys [1]: [code_desc#10616]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#12801L]
+Results [2]: [code_desc#10616, count(1)#12801L AS count#12802L]
+
+(16) AdaptiveSparkPlan
+Output [2]: [code_desc#10616, count#12802L]
+Arguments: isFinalPlan=false
+
+

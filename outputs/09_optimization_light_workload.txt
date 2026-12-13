@@ -1,0 +1,39 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+=== Optimization 1: partition pruning ===
+18:14:09.261 [Thread-6] WARN  org.apache.spark.sql.catalyst.util.SparkStringUtils - Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+  unpartitioned: 2.54 s | partitioned by year: 1.71 s
+  plan [opt1_before_unpartitioned]  (full plan: outputs/plans/opt1_before_unpartitioned.txt)
+      (1) Scan parquet
+  plan [opt1_after_partition_pruning]  (full plan: outputs/plans/opt1_after_partition_pruning.txt)
+      (1) Scan parquet
+      PartitionFilters: [isnotnull(inspection_year#63), (inspection_year#63 = 2024)]
+
+=== Optimization 2: caching a reused DataFrame ===
+  plan [opt2_before_no_cache]  (full plan: outputs/plans/opt2_before_no_cache.txt)
+      (1) Scan parquet
+      PartitionFilters: [isnotnull(inspection_year#63), (inspection_year#63 >= 2023)]
+  rows reused: 60307 | cache fill (first action): 12.44 s
+  3-query workload without cache: 6.39 s | with cache: 6.65 s
+  plan [opt2_after_cache]  (full plan: outputs/plans/opt2_after_cache.txt)
+      (1) InMemoryTableScan
+      (2) InMemoryRelation
+      (3) Scan parquet
+      PartitionFilters: [isnotnull(inspection_year#63), (inspection_year#63 >= 2023)]
+
+=== Optimization 3: broadcast join ===
+  large side rows: 510417 | small side rows: 64
+  sort-merge join: 5.73 s | broadcast join: 6.92 s
+  plan [opt3_before_sortmergejoin]  (full plan: outputs/plans/opt3_before_sortmergejoin.txt)
+      (1) Scan parquet
+      (6) Scan parquet
+      (11) SortMergeJoin
+  plan [opt3_after_broadcast]  (full plan: outputs/plans/opt3_after_broadcast.txt)
+      (1) Scan parquet
+      (4) Scan parquet
+      (7) BroadcastExchange
+      (8) BroadcastHashJoin
+
+=== Summary (median of 3 runs after warm-up) ===
+  partition pruning  before   2.54 s | after   1.71 s | speed-up  1.5x
+  caching            before   6.39 s | after   6.65 s | speed-up  1.0x
+  broadcast join     before   5.73 s | after   6.92 s | speed-up  0.8x
