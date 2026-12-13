@@ -1,0 +1,167 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+[check] Q1 CSV result == Parquet result: True
++--------------------+-----+
+|results             |count|
++--------------------+-----+
+|Pass                |9908 |
+|Fail                |3481 |
+|Pass w/ Conditions  |2606 |
+|Out of Business     |1437 |
+|No Entry            |1381 |
+|Not Ready           |408  |
+|Business Not Located|7    |
++--------------------+-----+
+
+[check] Q2 CSV result == Parquet result: True
++---------------+-----------+-------------+
+|risk           |inspections|fail_rate_pct|
++---------------+-----------+-------------+
+|NULL           |88         |25.0         |
+|All            |91         |5.5          |
+|Risk 1 (High)  |238247     |19.1         |
+|Risk 2 (Medium)|56604      |19.0         |
+|Risk 3 (Low)   |24734      |20.9         |
++---------------+-----------+-------------+
+
+[check] Q3 CSV result == Parquet result: True
++-------------------------------+-----+
+|facility_type                  |count|
++-------------------------------+-----+
+|Restaurant                     |11806|
+|Grocery Store                  |1706 |
+|School                         |1422 |
+|Children's Services Facility   |521  |
+|Daycare Above and Under 2 Years|260  |
+|Bakery                         |240  |
+|Long Term Care                 |213  |
+|Mobile Food Preparer           |123  |
+|Daycare (2 - 6 Years)          |108  |
+|Liquor                         |89   |
++-------------------------------+-----+
+
+
+[time] median of 3 runs (seconds), after 1 warm-up run
+query              csv  parquet_snappy    parquet_gzip    parquet_zstd
+Q1                1.76            0.30            0.22            0.19
+Q2                3.19            0.95            0.52            0.78
+Q3                3.05            0.23            0.25            0.20
+
+[speed-up] CSV time / Parquet-snappy time
+Q1: 5.8x
+Q2: 3.4x
+Q3: 13.0x
+
+========== Q1 plan on CSV ==========
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [2]: [inspection_date#10, results#12]
+Batched: false
+Location: InMemoryFileIndex [hdfs://namenode:9000/food/raw/food_inspections.csv]
+PushedFilters: [IsNotNull(inspection_date)]
+ReadSchema: struct<inspection_date:date,results:string>
+
+(2) Filter
+Input [2]: [inspection_date#10, results#12]
+Condition : (isnotnull(inspection_date#10) AND (year(inspection_date#10) = 2024))
+
+(3) Project
+Output [1]: [results#12]
+Input [2]: [inspection_date#10, results#12]
+
+(4) HashAggregate
+Input [1]: [results#12]
+Keys [1]: [results#12]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1921L]
+Results [2]: [results#12, count#1922L]
+
+(5) Exchange
+Input [2]: [results#12, count#1922L]
+Arguments: hashpartitioning(results#12, 8), ENSURE_REQUIREMENTS, [plan_id=4584]
+
+(6) HashAggregate
+Input [2]: [results#12, count#1922L]
+Keys [1]: [results#12]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1917L]
+Results [2]: [results#12, count(1)#1917L AS count#1918L]
+
+(7) Exchange
+Input [2]: [results#12, count#1918L]
+Arguments: rangepartitioning(count#1918L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=4587]
+
+(8) Sort
+Input [2]: [results#12, count#1918L]
+Arguments: [count#1918L DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [2]: [results#12, count#1918L]
+Arguments: isFinalPlan=false
+
+
+
+========== Q1 plan on Parquet (snappy) ==========
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Sort (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Exchange (4)
+            +- HashAggregate (3)
+               +- Project (2)
+                  +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [results#85, inspection_year#90]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/food/parquet/inspections_snappy]
+PartitionFilters: [isnotnull(inspection_year#90), (inspection_year#90 = 2024)]
+ReadSchema: struct<results:string>
+
+(2) Project
+Output [1]: [results#85]
+Input [2]: [results#85, inspection_year#90]
+
+(3) HashAggregate
+Input [1]: [results#85]
+Keys [1]: [results#85]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1945L]
+Results [2]: [results#85, count#1946L]
+
+(4) Exchange
+Input [2]: [results#85, count#1946L]
+Arguments: hashpartitioning(results#85, 8), ENSURE_REQUIREMENTS, [plan_id=4606]
+
+(5) HashAggregate
+Input [2]: [results#85, count#1946L]
+Keys [1]: [results#85]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1941L]
+Results [2]: [results#85, count(1)#1941L AS count#1942L]
+
+(6) Exchange
+Input [2]: [results#85, count#1942L]
+Arguments: rangepartitioning(count#1942L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=4609]
+
+(7) Sort
+Input [2]: [results#85, count#1942L]
+Arguments: [count#1942L DESC NULLS LAST], true, 0
+
+(8) AdaptiveSparkPlan
+Output [2]: [results#85, count#1942L]
+Arguments: isFinalPlan=false
+
+

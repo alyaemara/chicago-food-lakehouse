@@ -1,0 +1,54 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+[write] snappy:   21.2 s  ->  hdfs://namenode:9000/food/parquet/inspections_snappy
+[write] gzip  :   18.2 s  ->  hdfs://namenode:9000/food/parquet/inspections_gzip
+[write] zstd  :   10.8 s  ->  hdfs://namenode:9000/food/parquet/inspections_zstd
+
+[size] CSV (raw)       :    341.4 MB
+[size] Parquet snappy  :    108.8 MB  (31.9% of CSV)
+[size] Parquet gzip    :     63.3 MB  (18.5% of CSV)
+[size] Parquet zstd    :     56.9 MB  (16.7% of CSV)
+
+Rows in CSV    : 319764
+Rows in Parquet: 319764
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- risk: string (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- results: string (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- location: string (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+
++---------------+-----+
+|inspection_year|count|
++---------------+-----+
+|           2010|18068|
+|           2011|18747|
+|           2012|18866|
+|           2013|20947|
+|           2014|21540|
+|           2015|20911|
+|           2016|22818|
+|           2017|21587|
+|           2018|17191|
+|           2019|19052|
+|           2020|15123|
+|           2021|15868|
+|           2022|16936|
+|           2023|18261|
+|           2024|19228|
+|           2025|19205|
+|           2026|15416|
++---------------+-----+
+

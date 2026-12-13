@@ -1,0 +1,66 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Rows with multiLine=False: 319764  (9.4 s)
+Rows with multiLine=True : 319764  (2.9 s)
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- risk: string (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- results: string (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- location: string (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+
+Input partitions: 3
+Total records: 319764
+Corrupt records: 0
+Inspection date range:
++----------+----------+
+|  min_date|  max_date|
++----------+----------+
+|2010-01-04|2026-12-11|
++----------+----------+
+
+Null values per column:
+-RECORD 0----------------
+ inspection_id   | 0     
+ dba_name        | 0     
+ aka_name        | 2425  
+ license_no      | 19    
+ facility_type   | 5364  
+ risk            | 88    
+ address         | 0     
+ city            | 184   
+ state           | 76    
+ zip             | 42    
+ inspection_date | 0     
+ inspection_type | 1     
+ results         | 0     
+ violations      | 90431 
+ latitude        | 1066  
+ longitude       | 1066  
+ location        | 1066  
+
+Results distribution:
++--------------------+------+
+|results             |count |
++--------------------+------+
+|Pass                |165579|
+|Fail                |61545 |
+|Pass w/ Conditions  |47292 |
+|Out of Business     |26109 |
+|No Entry            |14457 |
+|Not Ready           |4686  |
+|Business Not Located|96    |
++--------------------+------+
+
