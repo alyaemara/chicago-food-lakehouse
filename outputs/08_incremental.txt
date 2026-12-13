@@ -1,0 +1,30 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+18:08:11.255 [Thread-6] WARN  org.apache.spark.sql.catalyst.util.SparkStringUtils - Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[run  ] batch 1 2010-01-01..2018-12-31 | mode=initial_load | read=179764 new_or_changed=179764 inserted=179764 updated=     0 | table rows=179764 distinct ids=179764
+[run  ] batch 2 2019-01-01..2022-12-31 | mode=merge        | read= 66797 new_or_changed= 66797 inserted= 66797 updated=     0 | table rows=246561 distinct ids=246561
+[run  ] batch 3 2023-01-01..2026-12-31 | mode=merge        | read= 71822 new_or_changed= 71822 inserted= 71822 updated=     0 | table rows=318383 distinct ids=318383
+[rerun] batch 3 2023-01-01..2026-12-31 | mode=skipped      | read= 71822 new_or_changed=     0 inserted=     0 updated=     0 | table rows=318383 distinct ids=318383
+[rerun] batch 1 2010-01-01..2018-12-31 | mode=skipped      | read=179764 new_or_changed=     0 inserted=     0 updated=     0 | table rows=318383 distinct ids=318383
+
+Silver rows: 318383 | incremental table rows: 318383 | equal: True | duplicate ids: 0
+
+Batch log:
++--------+-----+----------+----------+------------+---------+--------------+--------+-------+----------+
+|batch_id|run  |start_date|end_date  |mode        |rows_read|new_or_changed|inserted|updated|table_rows|
++--------+-----+----------+----------+------------+---------+--------------+--------+-------+----------+
+|1       |run  |2010-01-01|2018-12-31|initial_load|179764   |179764        |179764  |0      |179764    |
+|2       |run  |2019-01-01|2022-12-31|merge       |66797    |66797         |66797   |0      |246561    |
+|3       |run  |2023-01-01|2026-12-31|merge       |71822    |71822         |71822   |0      |318383    |
+|3       |rerun|2023-01-01|2026-12-31|skipped     |71822    |0             |0       |0      |318383    |
+|1       |rerun|2010-01-01|2018-12-31|skipped     |179764   |0             |0       |0      |318383    |
++--------+-----+----------+----------+------------+---------+--------------+--------+-------+----------+
+
+Incremental table history:
++-------+---------+------------+--------+-------+
+|version|operation|rows_written|inserted|updated|
++-------+---------+------------+--------+-------+
+|0      |WRITE    |179764      |NULL    |NULL   |
+|1      |MERGE    |66797       |66797   |0      |
+|2      |MERGE    |71822       |71822   |0      |
++-------+---------+------------+--------+-------+
+
