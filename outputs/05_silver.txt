@@ -1,0 +1,87 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+17:34:07.358 [Thread-6] WARN  org.apache.spark.sql.catalyst.util.SparkStringUtils - Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Bronze rows               : 319764
+Duplicate inspection_id   : 0
+Duplicate records (key)   : 385
+Quarantined rows          : 1381
+Silver rows               : 318383
+Violation rows            : 1031215
+
+Data quality results (latest run; 2 runs stored):
++-----------------------+-----------+------------+----------+
+|rule                   |failed_rows|checked_rows|failed_pct|
++-----------------------+-----------+------------+----------+
+|coords_outside_chicago |0          |319379      |0.0       |
+|duplicate_inspection_id|0          |319764      |0.0       |
+|duplicate_record       |385        |319764      |0.12      |
+|future_inspection_date |0          |319379      |0.0       |
+|invalid_license        |858        |319379      |0.269     |
+|invalid_risk           |179        |319379      |0.056     |
+|missing_inspection_date|0          |319379      |0.0       |
++-----------------------+-----------+------------+----------+
+
+Quarantined rows by reason:
++----------------+-----+
+|reason          |count|
++----------------+-----+
+|invalid_license |858  |
+|duplicate_record|385  |
+|invalid_risk    |179  |
++----------------+-----+
+
++-------------+-------------------------+---------------+----------+----------+------------------+
+|inspection_id|dba_name                 |inspection_date|license_no|risk_level|dq_reasons        |
++-------------+-------------------------+---------------+----------+----------+------------------+
+|569378       |AMERICA'S DOG            |2011-06-01     |NULL      |2         |[duplicate_record]|
+|67992        |EL NUEVO MEXICANO        |2010-01-19     |1525      |1         |[duplicate_record]|
+|78373        |ILLINOIS SPORTSERVICE INC|2010-03-26     |14616     |2         |[duplicate_record]|
+|580145       |ILLINOIS SPORTSERVICE INC|2011-03-28     |14616     |2         |[duplicate_record]|
+|580150       |ILLINOIS SPORTSERVICE INC|2011-03-28     |14616     |2         |[duplicate_record]|
++-------------+-------------------------+---------------+----------+----------+------------------+
+only showing top 5 rows
+
+Silver schema:
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- results: string (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- _ingest_ts: timestamp (nullable = true)
+ |-- _source_file: string (nullable = true)
+ |-- risk_level: integer (nullable = true)
+ |-- risk_label: string (nullable = true)
+ |-- is_inspection_outcome: boolean (nullable = true)
+ |-- violation_count: integer (nullable = true)
+
++----------+----------+------+
+|risk_level|risk_label| count|
++----------+----------+------+
+|         1|      High|237736|
+|         2|    Medium| 56057|
+|         3|       Low| 24590|
++----------+----------+------+
+
+Parsed violations (sample):
++-------------+-------------+----------------+------------------------------------------------------------+--------------------------------------------------+
+|inspection_id|violation_pos|violation_number|violation_desc                                              |comment                                           |
++-------------+-------------+----------------+------------------------------------------------------------+--------------------------------------------------+
+|2647142      |0            |10              |ADEQUATE HANDWASHING SINKS PROPERLY SUPPLIED AND ACCESSIBLE |FOUND NO HANDWASHING SIGNAGE AT THE WASHBOWL IN TH|
+|2647142      |1            |36              |THERMOMETERS PROVIDED & ACCURATE                            |FOUND NO THERMOMETER INSIDE OF THE REAR REACH IN C|
+|2647142      |2            |38              |INSECTS, RODENTS, & ANIMALS NOT PRESENT                     |FOUND THE FRONT DOOR WITH A 1/4" GAP UNDERNEATH ON|
+|2647142      |3            |47              |FOOD & NON-FOOD CONTACT SURFACES CLEANABLE, PROPERLY DESIGNE|FOUND THE STORAGE RACKS INSIDE THE 2-DOOR REACH IN|
+|2647142      |4            |47              |FOOD & NON-FOOD CONTACT SURFACES CLEANABLE, PROPERLY DESIGNE|FOUND THE LARGE CAN OPENER ON THE PREP TABLE WITH |
++-------------+-------------+----------------+------------------------------------------------------------+--------------------------------------------------+
+only showing top 5 rows
+
